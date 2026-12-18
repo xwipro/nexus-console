@@ -1,0 +1,47 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: nexus-server
+  datasource:
+    url: jdbc:mysql://127.0.0.1:3306/nexus?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true&rewriteBatchedStatements=true
+    username: ${NEXUS_DB_USER:root}
+    password: ${NEXUS_DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+      connection-timeout: 5000
+  jackson:
+    default-property-inclusion: non_null
+
+mybatis-plus:
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.slf4j.Slf4jImpl
+  global-config:
+    banner: false
+    db-config:
+      id-type: auto
+
+nexus:
+  jwt:
+    # 生产环境请用环境变量覆盖：NEXUS_JWT_SECRET
+    secret: ${NEXUS_JWT_SECRET:nexus-console-dev-secret-key-please-change-in-production-2026}
+    # 访问令牌短命，刷新令牌负责续期
+    access-ttl: 15m
+    refresh-ttl: 30d
+    refresh-cookie-name: nexus_refresh
+    cookie-secure: false
+  cors:
+    allowed-origins: http://127.0.0.1:5173,http://localhost:5173
+  admin:
+    # 首次启动时若两者都非空且账号不存在，则创建该管理员；留空则不初始化
+    email: ${NEXUS_ADMIN_EMAIL:}
+    password: ${NEXUS_ADMIN_PASSWORD:}
+    name: ${NEXUS_ADMIN_NAME:管理员}
+
+logging:
+  level:
+    cn.nexus.server: info
